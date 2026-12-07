@@ -1,0 +1,12 @@
+.DS_Store
+*.ipa
+*.apk
+
+# Keep only the safe placeholder in source control
+!ios/App/Secrets.swift
+ios/App/Secrets.local.swift
+
+node_modules/
+test-results/
+playwright-report/
+.vercel/
