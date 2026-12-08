@@ -26,9 +26,9 @@ before(async () => {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
   page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  page.on('pageerror', error => { throw error; });
+  page.on('pageerror', error => { console.error('Browser error:', error.message); throw error; });
   await page.route('**/*', route => {
     const url = route.request().url();
     if (url.startsWith(origin) || url.startsWith('data:') || url.startsWith('blob:')) {
@@ -89,4 +89,74 @@ test('upload and file reads touch synthetic in-memory state only', async () => {
   });
   assert.equal(result.uploaded.dir, false);
   assert.match(result.read, /demo content/);
+});
+
+/** Pointer coordinates match the canvas's own normalised phone protocol. */
+async function tap(canvas, x, y) {
+  const box = await canvas.boundingBox();
+  await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+  await page.waitForTimeout(130);
+}
+
+test('phone apps launch and accept real typed input', async () => {
+  await page.goto(origin, { waitUntil: 'networkidle' });
+  await page.locator('button').filter({ hasText: 'Phone · Demo AAndroid' }).first().click();
+  const screenButton = page.getByRole('button', { name: 'Show screen', exact: true });
+  await page.waitForTimeout(450);
+  const password = page.locator('input[type="password"]');
+  if (await password.isVisible()) { await password.fill('demo123'); await password.press('Enter'); await page.waitForTimeout(650); }
+  await screenButton.waitFor();
+  await screenButton.click();
+  const canvas = page.locator('.screen-stage canvas').first();
+  await canvas.waitFor();
+  await page.waitForTimeout(600);
+  await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoView === 'home');
+
+  await tap(canvas, .18, .26); // Notes app, first icon
+  await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoView === 'Notes');
+  await canvas.focus();
+  await page.keyboard.type('Typed through the original input bridge.');
+  await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoInput.includes('Typed through the original input bridge'));
+  assert.match(await canvas.getAttribute('data-demo-input'), /Typed through the original input bridge/);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoView === 'home');
+
+  await tap(canvas, .60, .26); // Photos app, third icon
+  await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoView === 'Photos');
+  await page.keyboard.press('Escape');
+  await tap(canvas, .81, .26); // Settings app, fourth icon
+  await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoView === 'Settings');
+  assert.equal(await canvas.getAttribute('data-demo-wifi'), 'true');
+  await tap(canvas, .5, .22); // Wi-Fi row
+  assert.equal(await canvas.getAttribute('data-demo-wifi'), 'false');
+  await page.screenshot({ path: path.resolve('docs', 'demo-phone-interactive.png'), fullPage: true });
+});
+
+test('laptop has editable notes and a safe simulated terminal', async () => {
+  await page.goto(origin, { waitUntil: 'networkidle' });
+  await page.locator('button').filter({ hasText: 'Laptop · Demo BWindows' }).first().click();
+  await page.waitForTimeout(450);
+  const password = page.locator('input[type="password"]');
+  if (await password.isVisible()) { await password.fill('demo123'); await password.press('Enter'); await page.waitForTimeout(650); }
+  await page.getByRole('button', { name: 'Screen', exact: true }).click();
+  const canvas = page.locator('.screen-stage.desk canvas').first();
+  await canvas.waitFor();
+  await page.waitForTimeout(800);
+  await page.waitForFunction(() => document.querySelector('.screen-stage.desk canvas')?.dataset.demoView === 'Notepad');
+  await tap(canvas, .62, .96); // Terminal taskbar icon
+  await page.waitForFunction(() => document.querySelector('.screen-stage.desk canvas')?.dataset.demoView === 'Terminal');
+  await canvas.focus();
+  await page.keyboard.type('dir');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('.screen-stage.desk canvas')?.dataset.demoTerminal.includes('Project-plan.md'));
+  assert.match(await canvas.getAttribute('data-demo-terminal'), /Project-plan.md/);
+  await page.keyboard.type('echo local command accepted');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('.screen-stage.desk canvas')?.dataset.demoTerminal.includes('local command accepted'));
+  assert.match(await canvas.getAttribute('data-demo-terminal'), /local command accepted/);
+  await tap(canvas, .42, .96); // Notepad taskbar icon
+  await page.waitForFunction(() => document.querySelector('.screen-stage.desk canvas')?.dataset.demoView === 'Notepad');
+  await page.keyboard.type('typed into the laptop demo.');
+  assert.match(await canvas.getAttribute('data-demo-input'), /typed into the laptop demo/);
+  await page.screenshot({ path: path.resolve('docs', 'demo-laptop-interactive.png'), fullPage: true });
 });

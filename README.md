@@ -16,9 +16,10 @@ The hosted demo runs entirely in your browser with fictional devices, generated 
 
 1. Open **Phone · Demo A** and unlock it with `demo123`.
 2. Inspect its battery, network, storage, and paired-device state.
-3. Browse files, preview generated images, and try an in-memory upload.
-4. Explore messages, contacts, notifications, applications, and location history.
-5. Switch to the Windows sample device, inspect pairing and permission controls, or add a fictional device.
+3. Open **Show screen**: launch the Notes, Messages, Photos or Settings app, type into the note, reply to a sample thread and toggle a setting.
+4. Browse files, preview generated images, and try an in-memory upload.
+5. Explore messages, contacts, notifications, applications, and location history.
+6. Switch to **Laptop · Demo B**, open **Screen**, and use the taskbar: edit Notepad, open the sample folder, or type `help`, `dir`, `date`, `echo` or `clear` in the simulated terminal.
 
 **Nothing is sent to a real device, private network, account, or private API.** Closing or refreshing the tab discards changes. Uploaded files are held only in the browser's current memory; they do not reach an external file system.
 
@@ -53,7 +54,7 @@ The hosted demo runs entirely in your browser with fictional devices, generated 
                      Private-network device access
 ```
 
-The shared client selects the appropriate native bridge when embedded in a supported shell. In the separate public demo branch, the only available adapter is the isolated local demo adapter—never a native device bridge.
+The shared client selects the appropriate native bridge when embedded in a supported shell. In the separate public demo branch, the only available adapter is the isolated local demo adapter—never a native device bridge. `ui/js/demo-screen.js` supplies interactive phone and desktop sample surfaces; they are browser drawings, not captured device footage, and do not replace physical-device testing.
 
 ## Run the browser demo locally
 
@@ -144,7 +145,7 @@ npx playwright install chromium
 npm test
 ```
 
-The test suite starts a temporary loopback-only server and uses Chromium to check the sample dashboard, authentication behavior, feature navigation, and isolated adapter. It also monitors outbound requests: requests to real devices or external backends cause a failure.
+The five browser tests start a temporary loopback-only server and check the sample dashboard, demo unlock and rejected password, feature navigation, in-memory file upload, phone app launching and input, settings toggles, laptop taskbar navigation, terminal commands and editable notes. Tests use the original normalised pointer and keyboard event boundary and also capture the two device screens. The suite monitors outbound requests: requests to real devices or external backends cause a failure.
 
 Run the tests on every change. **Do not describe the simulated demo as production validation.** Native builds and physical-device checks remain separate steps.
 

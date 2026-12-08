@@ -868,6 +868,7 @@
 
   /** Demo stand-in for a Windows desktop: wallpaper, taskbar, a Notepad window, lock screen; follows the mouse messages. */
   function deskSimulator(cv, g, setSize, onFrame, onLat, onCursor, onConfig) {
+    if (window.DemoScreenInteractions) return window.DemoScreenInteractions.desktop(cv, g, setSize, onFrame, onLat, onCursor, onConfig);
     const W = 1600, H = 900;
     let raf = 0, typed = '', locked = false, pin = '', mx = 0.5, my = 0.5, banner = null, start = false;
     const ripples = [];
@@ -942,6 +943,7 @@
   }
 
   function simulator(cv, g, setSize, onFrame, onLat, label) {
+    if (window.DemoScreenInteractions) return window.DemoScreenInteractions.phone(cv, g, setSize, onFrame, onLat, label);
     let land = false, W = 540, H = 1170, raf = 0, typed = '', page = 0, scrollX = 0, banner = label ? { s: label, t: performance.now() + 1500 } : null;
     const ripples = [];
     const apps = ['Signal', 'Gmail', 'Chrome', 'Maps', 'Spotify', 'Camera', 'Gallery', 'Calendar', 'Tailscale', 'DevCon', 'Clipvault', 'Notes', 'Settings', 'Files', 'YouTube', 'Telegram'];

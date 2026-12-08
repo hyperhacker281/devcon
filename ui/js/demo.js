@@ -169,7 +169,7 @@
     'notes.txt': 'Example peer addresses (not real hosts)\n  phone-demo      192.0.2.20\n  laptop          192.0.2.21\n  ipad            192.0.2.24\n\nRemember: DevCon port 47100, pairing code shown on both screens.\n',
     'grocery-list.md': '# Einkauf\n\n- Hafermilch (2x)\n- Basmati\n- Paneer\n- Tomaten, Zwiebeln, Ingwer\n- Brot\n- Waschmittel\n',
     'todo.txt': '[x] pair iPad with laptop\n[ ] set connection password on phone\n[ ] try screen control over mobile data\n[ ] export audit log\n',
-    'DevCon-plan.md': '# DevCon\n\nOne app, three devices, over Tailscale only.\n\n## Today\n- Shared UI in ui/\n- Android host: screen via scrcpy server\n- Windows host: TPM key, firewall rule 192.0.2.25/10\n',
+    'DevCon-plan.md': '# DevCon\n\nOne app, three devices, on a private encrypted network.\n\n## Today\n- Shared UI in ui/\n- Android host: sample screen bridge\n- Windows host: synthetic security settings\n',
     'server.log': Array.from({ length: 40 }, (_, i) => new Date(NOW - (40 - i) * 47e3).toISOString() + '  INFO  devcon.host  ' + pick(rng(i), ['session opened by Tablet · Demo C', 'GET /v1/info 200 3ms', 'GET /v1/fs/list 200 11ms', 'ws subscribe notifications', 'GET /v1/photos 200 24ms'])).join('\n'),
     'protocol-checklist.md': '# Example protocol notes\n\n1. TCP Handshake & Zustandsautomat\n2. TLS 1.3: 1-RTT, PSK, 0-RTT Risiken\n3. NAT Traversal (STUN, DERP bei Tailscale)\n',
     'database-notes.md': '# Datenbanken\n\n- 3NF vs BCNF\n- Transaktionen: ACID, Isolation Levels\n- B+-Baum Fan-out\n',
