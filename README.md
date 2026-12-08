@@ -4,7 +4,7 @@
 
 DevCon explores how one interface can work across Android, Windows, and iPadOS while preserving clear boundaries between discovery, pairing, sessions, capabilities, and sensitive actions.
 
-[Try the interactive demo](https://devcon-demo-git-demo-hypers-projects-e55131ba.vercel.app) · [Read the protocol](docs/PROTOCOL.md) · [Build it yourself](#build-the-native-clients)
+[Try the interactive demo](https://devcon.manan-shah.tech) · [Read the protocol](docs/PROTOCOL.md) · [Build it yourself](#build-the-native-clients)
 
 ![DevCon's interactive device dashboard](docs/demo-preview.png)
 
@@ -160,7 +160,7 @@ Run the tests on every change. **Do not describe the simulated demo as productio
 
 ## Product links
 
-- [Interactive synthetic demo](https://devcon-demo-git-demo-hypers-projects-e55131ba.vercel.app)
+- [Interactive synthetic demo](https://devcon.manan-shah.tech)
 - [Protocol](docs/PROTOCOL.md)
 - [iPad bridge notes](ios/BRIDGE.md)
 - [Verification workflow](.github/workflows/demo.yml)
