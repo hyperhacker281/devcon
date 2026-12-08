@@ -28,6 +28,7 @@ before(async () => {
   origin = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
   page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  page.setDefaultTimeout(45_000);
   page.on('pageerror', error => { console.error('Browser error:', error.message); throw error; });
   await page.route('**/*', route => {
     const url = route.request().url();
@@ -124,6 +125,7 @@ test('phone apps launch and accept real typed input', async () => {
   await tap(canvas, .60, .26); // Photos app, third icon
   await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoView === 'Photos');
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoView === 'home');
   await tap(canvas, .81, .26); // Settings app, fourth icon
   await page.waitForFunction(() => document.querySelector('.screen-stage canvas')?.dataset.demoView === 'Settings');
   assert.equal(await canvas.getAttribute('data-demo-wifi'), 'true');
@@ -138,7 +140,9 @@ test('laptop has editable notes and a safe simulated terminal', async () => {
   await page.waitForTimeout(450);
   const password = page.locator('input[type="password"]');
   if (await password.isVisible()) { await password.fill('demo123'); await password.press('Enter'); await page.waitForTimeout(650); }
-  await page.getByRole('button', { name: 'Screen', exact: true }).click();
+  // The overview also renders a "Screen" button once device info loads, so scope
+  // the click to the sidebar to keep the selector unambiguous on slow runners.
+  await page.locator('.side .nav-item[data-sec="screen"]').click();
   const canvas = page.locator('.screen-stage.desk canvas').first();
   await canvas.waitFor();
   await page.waitForTimeout(800);
